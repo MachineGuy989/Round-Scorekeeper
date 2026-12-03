@@ -21,6 +21,8 @@
   :root {
     --felt: #1B4A38;
     --felt-deep: #0F3324;
+    --felt-text: #1B4A38;
+    --on-felt: #F3F1E6;
     --bg: #F0EDE3;
     --panel: #FFFFFF;
     --panel-soft: #F7F4EB;
@@ -31,6 +33,7 @@
     --accent: #C1442C;
     --accent-ink: #FFF7F0;
     --gold: #A9791F;
+    --gold-ink: #4A3810;
     --gold-bg: #FBF0D6;
     --gold-line: #E4C878;
     --danger: #A6402C;
@@ -42,6 +45,7 @@
     :root:not([data-theme="light"]) {
       --felt: #123A2B;
       --felt-deep: #081F16;
+      --felt-text: #86C8A8;
       --bg: #141E19;
       --panel: #1D2A22;
       --panel-soft: #19241D;
@@ -52,6 +56,7 @@
       --accent: #E2694C;
       --accent-ink: #1A0C08;
       --gold: #E0B84E;
+      --gold-ink: #E9D9A8;
       --gold-bg: #2E2712;
       --gold-line: #4E3F17;
       --danger: #E2694C;
@@ -62,6 +67,7 @@
   :root[data-theme="dark"] {
     --felt: #123A2B;
     --felt-deep: #081F16;
+    --felt-text: #86C8A8;
     --bg: #141E19;
     --panel: #1D2A22;
     --panel-soft: #19241D;
@@ -72,6 +78,7 @@
     --accent: #E2694C;
     --accent-ink: #1A0C08;
     --gold: #E0B84E;
+    --gold-ink: #E9D9A8;
     --gold-bg: #2E2712;
     --gold-line: #4E3F17;
     --danger: #E2694C;
@@ -160,7 +167,7 @@
 
   .brand .display {
     font-size: clamp(2.6rem, 9vw, 3.6rem);
-    color: var(--felt);
+    color: var(--felt-text);
     line-height: 0.95;
   }
 
@@ -242,7 +249,7 @@
     min-width: 28px;
     border-radius: 50%;
     background: var(--felt);
-    color: var(--accent-ink);
+    color: var(--on-felt);
     font-size: 0.78rem;
     font-weight: 700;
   }
@@ -368,7 +375,7 @@
 
   .chip.leader {
     background: var(--gold-bg);
-    color: #4A3810;
+    color: var(--gold-ink);
     border: 1px solid var(--gold-line);
   }
 
@@ -577,7 +584,7 @@
     height: 28px;
     border-radius: 50%;
     background: var(--felt);
-    color: var(--accent-ink);
+    color: var(--on-felt);
     font-size: 0.85rem;
     font-weight: 700;
     display: flex;
@@ -633,7 +640,7 @@
   .gameover-panel .winner-name {
     font-size: 1.6rem;
     font-family: "Anton", sans-serif;
-    color: var(--felt);
+    color: var(--felt-text);
   }
 
   :root[data-theme="dark"] .gameover-panel .winner-name,
@@ -761,7 +768,7 @@
     gap: 10px;
     padding: 14px 16px;
     border-radius: 10px;
-    border: 1.5px solid color-mix(in srgb, var(--felt) 50%, transparent);
+    border: 1.5px solid color-mix(in srgb, var(--felt-text) 50%, transparent);
     background: var(--panel);
     color: var(--ink);
     font-family: inherit;
@@ -1027,7 +1034,7 @@
 
       <button type="button" class="guide-button" id="btn-open-guide"><span class="q" aria-hidden="true">?</span><span>How to use this app</span></button>
       <!-- LEGAL:START -->
-      <p class="legal-note">Round Scorekeeper is a fan-created scorekeeping tool. It is not affiliated with, endorsed by, or sponsored by Gama Enterprises, Inc.<br><a href="https://swoop-cards.com" target="_blank" rel="noopener noreferrer">Learn about the card game at swoop-cards.com</a></p>
+      <p class="legal-note">Round Scorekeeper is a fan-created scorekeeping tool. It is not affiliated with, endorsed by, or sponsored by Gama Enterprises, Inc.</p>
       <!-- LEGAL:END -->
       <p class="legal-note"><a href="https://mossbrookstudio.com/apps/round-scorekeeper/privacy/" target="_blank" rel="noopener noreferrer">Privacy policy</a> &middot; <a href="https://mossbrookstudio.com/apps/round-scorekeeper/support/" target="_blank" rel="noopener noreferrer">Support</a></p>
     </div>
@@ -1111,7 +1118,6 @@
 <section class="guide-section" id="guide-about"><h2 class="display">About this app</h2>
 <p>Round Scorekeeper is a fan-created scorekeeping tool. It is not affiliated with, endorsed by, or sponsored by Gama Enterprises, Inc.</p>
 <p>The app contains none of the game&#x27;s card artwork or logos. You need the card game itself to play.</p>
-<p><a class="guide-link" href="https://swoop-cards.com" target="_blank" rel="noopener noreferrer">Learn about the card game at swoop-cards.com</a></p>
 </section>
       <button type="button" class="btn" id="btn-close-guide-bottom">Done</button>
     </div>
@@ -1668,6 +1674,22 @@
       }
     }
 
+    // Select a field's existing score when it gains focus, so typing replaces it instead of adding to it.
+    function selectOnFocus(field) {
+      var justFocused = false;
+      field.addEventListener("focus", function () {
+        justFocused = true;
+        setTimeout(function () {
+          if (document.activeElement === field) field.setSelectionRange(0, field.value.length);
+        }, 0);
+      });
+      // A mouse click would otherwise drop the selection again when the button is released.
+      field.addEventListener("mouseup", function (event) {
+        if (justFocused) event.preventDefault();
+        justFocused = false;
+      });
+    }
+
     function renderScoreInputs() {
       var locked = selectedOut === null;
       scoreInputsWrap.classList.toggle("is-locked", locked);
@@ -1689,6 +1711,7 @@
             'name="score-r' + roundIndex + '-p' + i + '" class="score-field" data-idx="' + i + '" value="' + (val === undefined ? "" : val) + '" placeholder="0"' +
             (locked ? " disabled" : "") + '>';
           row.querySelector("input").addEventListener("input", updateSubmitLabel);
+          selectOnFocus(row.querySelector("input"));
         }
         scoreInputsWrap.appendChild(row);
       });
